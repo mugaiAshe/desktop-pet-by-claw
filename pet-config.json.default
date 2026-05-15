@@ -1,0 +1,50 @@
+{
+  "currentPetId": "pet_default",
+  "customStates": [
+    "idle",
+    "feed",
+    "pet",
+    "sleep",
+    "study"
+  ],
+  "windowSize": "medium",
+  "window": {
+    "width": 200,
+    "height": 280
+  },
+  "pets": {
+    "pet_default": {
+      "id": "pet_default",
+      "name": "Mimi",
+      "type": "css",
+      "createdAt": "2026-04-03T03:45:12.883Z",
+      "states": {
+        "idle": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        },
+        "feed": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        },
+        "pet": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        },
+        "sleep": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        },
+        "study": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        }
+      }
+    }
+  }
+}

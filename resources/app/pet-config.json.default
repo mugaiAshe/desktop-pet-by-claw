@@ -1,0 +1,131 @@
+{
+  "currentPetId": "pet_1775028934442",
+  "pomodoroWorkTime": 25,
+  "pomodoroRestTime": 5,
+  "pets": {
+    "pet_default": {
+      "id": "pet_default",
+      "name": "Mimi",
+      "type": "css",
+      "createdAt": "2026-04-01T06:40:19.369Z",
+      "states": {
+        "idle": {
+          "image": "",
+          "video": "",
+          "text": "",
+          "aiGenerated": false
+        },
+        "feed": {
+          "image": "",
+          "video": "",
+          "text": "",
+          "aiGenerated": false
+        },
+        "pet": {
+          "image": "",
+          "video": "",
+          "text": "",
+          "aiGenerated": false
+        },
+        "sleep": {
+          "image": "",
+          "video": "",
+          "text": "",
+          "aiGenerated": false
+        },
+        "study": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        }
+      }
+    },
+    "pet_1775025639777": {
+      "id": "pet_1775025639777",
+      "name": "李咫",
+      "type": "image",
+      "createdAt": "2026-04-01T06:40:39.780Z",
+      "states": {
+        "idle": {
+          "image": "pets\\pet_1775025639777\\idle.png",
+          "video": "",
+          "text": "",
+          "aiGenerated": false
+        },
+        "feed": {
+          "image": "pets\\pet_1775025639777\\feed.png",
+          "video": "",
+          "text": "Peach is delicious!",
+          "aiGenerated": false,
+          "loop": false
+        },
+        "pet": {
+          "image": "pets\\pet_1775025639777\\pet.png",
+          "video": "",
+          "text": "Thank you!I like this.",
+          "aiGenerated": false,
+          "loop": false
+        },
+        "sleep": {
+          "image": "pets\\pet_1775025639777\\sleep.png",
+          "video": "",
+          "text": "",
+          "aiGenerated": false,
+          "loop": true
+        },
+        "study": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        }
+      }
+    },
+    "pet_1775028934442": {
+      "id": "pet_1775028934442",
+      "name": "idol",
+      "type": "video",
+      "createdAt": "2026-04-01T07:35:34.445Z",
+      "states": {
+        "idle": {
+          "image": "",
+          "video": "pets\\pet_1775028934442\\idle.mp4",
+          "text": "你好呀👋",
+          "aiGenerated": false
+        },
+        "feed": {
+          "image": "",
+          "video": "pets\\pet_1775028934442\\feed.mp4",
+          "text": "yummy~",
+          "aiGenerated": false,
+          "loop": false
+        },
+        "pet": {
+          "image": "",
+          "video": "pets\\pet_1775028934442\\pet.mp4",
+          "text": "₍˄·͈༝·͈˄*₎◞ ̑̑",
+          "aiGenerated": false,
+          "loop": false
+        },
+        "sleep": {
+          "image": "",
+          "video": "pets\\pet_1775028934442\\sleep.mp4",
+          "text": "",
+          "aiGenerated": false,
+          "loop": true
+        },
+        "study": {
+          "image": "",
+          "video": "",
+          "aiGenerated": false
+        }
+      }
+    }
+  },
+  "customStates": [
+    "idle",
+    "feed",
+    "pet",
+    "sleep",
+    "study"
+  ]
+}

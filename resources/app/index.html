@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+
+/* 窗口尺寸 - 默认中 */
+body{width:200px;height:280px;overflow:hidden;background:transparent !important;cursor:grab;opacity:1}
+body.size-small{width:150px;height:200px}
+body.size-large{width:280px;height:380px}
+
+body:active{cursor:grabbing}
+#container{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;position:relative;padding-top:5px}
+
+/* 番茄钟 - 方形 + 三片连根绿叶 */
+#clock-base{width:160px;height:70px;background:linear-gradient(180deg,#ff6b6b 0%,#ee5a5a 50%,#dc143c 100%);border-radius:12px;position:relative;margin-top:0px;box-shadow:0 6px 20px rgba(220,20,60,0.4),inset 0 2px 10px rgba(255,255,255,0.3);display:none;z-index:10;border:3px solid #c41e3a}
+body.size-small #clock-base{width:120px;height:50px;margin-top:0px}
+body.size-large #clock-base{width:220px;height:90px;margin-top:0px}
+#clock-base.active{display:block}
+
+/* 番茄钟容器（用于定位三片叶子） */
+.tomato-leaves{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:80px;height:20px;z-index:11;pointer-events:none}
+body.size-small .tomato-leaves{width:60px;height:16px;top:-12px}
+body.size-large .tomato-leaves{width:100px;height:24px;top:-20px}
+
+/* 三片绿叶 - 左片（从中心向左展开） */
+.tomato-leaf-left{position:absolute;left:0;top:0;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid #228B22;transform:rotate(-30deg);transform-origin:100% 100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3))}
+body.size-small .tomato-leaf-left{border-left-width:8px;border-right-width:8px;border-bottom-width:12px}
+body.size-large .tomato-leaf-left{border-left-width:14px;border-right-width:14px;border-bottom-width:20px}
+
+/* 三片绿叶 - 中片（从中心向上） */
+.tomato-leaf-center{position:absolute;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:20px solid #228B22;transform-origin:50% 100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.3))}
+body.size-small .tomato-leaf-center{border-left-width:10px;border-right-width:10px;border-bottom-width:16px}
+body.size-large .tomato-leaf-center{border-left-width:16px;border-right-width:16px;border-bottom-width:26px}
+
+/* 三片绿叶 - 右片（从中心向右展开） */
+.tomato-leaf-right{position:absolute;right:0;top:0;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid #228B22;transform:rotate(30deg);transform-origin:0% 100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3))}
+body.size-small .tomato-leaf-right{border-left-width:8px;border-right-width:8px;border-bottom-width:12px}
+body.size-large .tomato-leaf-right{border-left-width:14px;border-right-width:14px;border-bottom-width:20px}
+
+/* 番茄钟时间显示 */
+#clock-display{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-family:'Courier New',monospace;font-size:36px;font-weight:bold;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,0.3);letter-spacing:3px}
+body.size-small #clock-display{font-size:28px;top:8px}
+body.size-large #clock-display{font-size:48px;top:16px}
+
+/* 番茄顶部高光 */
+.tomato-highlight{position:absolute;top:5px;left:15px;right:15px;height:8px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);border-radius:4px;z-index:12}
+body.size-small .tomato-highlight{top:4px;height:6px}
+body.size-large .tomato-highlight{top:6px;height:10px}
+
+/* CSS 宠物 - 番茄外观 */
+.pet{width:120px;height:120px;position:relative;animation:float 3s ease-in-out infinite;margin-top:10px}
+body.size-small .pet{width:80px;height:80px;margin-top:8px}
+body.size-large .pet{width:180px;height:180px;margin-top:12px}
+
+/* 番茄主体 */
+.pet-body{width:100%;height:100%;border-radius:50%;background:linear-gradient(145deg,#ff6347 0%,#dc143c 50%,#b22222 100%);box-shadow:inset -10px -10px 30px rgba(0,0,0,0.3),inset 10px 10px 30px rgba(255,255,255,0.3),0 10px 30px rgba(220,20,60,0.4);position:relative;overflow:hidden}
+
+/* 番茄顶部萼片（三片） */
+.pet-body::before{content:'';position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:18px solid #228B22;z-index:11;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.3))}
+body.size-small .pet-body::before{border-left-width:8px;border-right-width:8px;border-bottom-width:14px;top:-6px}
+body.size-large .pet-body::before{border-left-width:16px;border-right-width:16px;border-bottom-width:22px;top:-10px}
+
+/* 番茄光泽 */
+.fluid-layer{position:absolute;width:200%;height:200%;top:-50%;left:-50%;background:radial-gradient(ellipse at center,rgba(255,255,255,0.15) 0%,transparent 60%);animation:fluid 4s ease-in-out infinite;border-radius:50%}
+.fluid-layer:nth-child(2){animation-delay:-1s;opacity:0.5}
+.fluid-layer:nth-child(3){animation-delay:-2s;opacity:0.3}
+
+/* 番茄高光 */
+.highlight{position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,0.9) 0%,rgba(255,255,255,0.4) 40%,transparent 70%)}
+.highlight-main{width:38px;height:52px;top:18px;left:27px;transform:rotate(-25deg)}
+.highlight-secondary{width:15px;height:22px;bottom:27px;right:30px;opacity:0.6}
+
+/* 番茄眼睛 */
+.eyes{position:absolute;top:42px;left:50%;transform:translateX(-50%);display:flex;gap:21px;z-index:10}
+.eye{width:21px;height:30px;background:white;border-radius:50%;position:relative;overflow:hidden;animation:blink 4s infinite}
+.pupil{width:12px;height:18px;background:#2c2c2c;border-radius:50%;position:absolute;top:6px;left:4px}
+.pupil::after{content:'';width:6px;height:6px;background:white;border-radius:50%;position:absolute;top:3px;right:3px}
+
+/* 番茄嘴巴 - 已删除 */
+
+/* 番茄腮红 */
+.blush{position:absolute;top:68px;width:18px;height:12px;border-radius:50%;background:rgba(255,182,193,0.5);z-index:9}
+.blush.left{left:18px}.blush.right{right:18px}
+
+/* 小尺寸宠物五官 */
+body.size-small .pet-body::before{border-left-width:8px;border-right-width:8px;border-bottom-width:14px;top:-6px}
+body.size-small .highlight-main{width:25px;height:35px;top:12px;left:18px}
+body.size-small .highlight-secondary{width:10px;height:15px;bottom:18px;right:20px}
+body.size-small .eyes{top:28px;gap:14px}
+body.size-small .eye{width:14px;height:20px}
+body.size-small .pupil{width:8px;height:12px;top:4px;left:3px}
+body.size-small .pupil::after{width:4px;height:4px;top:2px;right:2px}
+body.size-small .blush{top:45px;width:12px;height:8px}
+body.size-small .blush.left{left:12px}
+body.size-small .blush.right{right:12px}
+
+/* 大尺寸宠物五官 */
+body.size-large .pet-body::before{border-left-width:16px;border-right-width:16px;border-bottom-width:22px;top:-10px}
+body.size-large .highlight-main{width:57px;height:78px;top:27px;left:40px}
+body.size-large .highlight-secondary{width:22px;height:33px;bottom:40px;right:45px}
+body.size-large .eyes{top:63px;gap:31px}
+body.size-large .eye{width:31px;height:45px}
+body.size-large .pupil{width:18px;height:27px;top:9px;left:6px}
+body.size-large .pupil::after{width:9px;height:9px;top:4px;right:4px}
+body.size-large .blush{top:102px;width:27px;height:18px}
+body.size-large .blush.left{left:27px}
+body.size-large .blush.right{right:27px}
+
+/* 自定义图片 - 修复超出边框问题 */
+#custom-image{max-width:120px;max-height:120px;width:auto;height:auto;object-fit:contain;display:none;position:relative;z-index:5;margin-top:10px}
+body.size-small #custom-image{max-width:80px;max-height:80px;margin-top:8px}
+body.size-large #custom-image{max-width:180px;max-height:180px;margin-top:12px}
+#custom-image.active{display:block}
+#custom-image.pomodoro{animation:none!important}
+/* 静态宠物呼吸效果 - 必须同时有 active 和 breathing 类 */
+#custom-image.active.breathing{
+  animation:breath 3s ease-in-out infinite !important;
+  transform-origin: center center;
+}
+
+/* 自定义视频 - 修复超出边框问题 */
+#custom-video{max-width:120px;max-height:120px;width:auto;height:auto;object-fit:contain;display:none;position:relative;z-index:5;margin-top:10px}
+body.size-small #custom-video{max-width:80px;max-height:80px;margin-top:8px}
+body.size-large #custom-video{max-width:180px;max-height:180px;margin-top:12px}
+#custom-video.active{display:block}
+/* 视频宠物呼吸效果 - 必须同时有 active 和 breathing 类 */
+#custom-video.active.breathing{
+  animation:breath 3s ease-in-out infinite !important;
+  transform-origin: center center;
+}
+
+/* 呼吸动画（和 CSS 宠物小咪一致 - 轻微上下移动） */
+@keyframes breath{
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* Zzz 效果（静态宠物用） - 黑色文字 + 白色细边缘 */
+#custom-zzz{
+  position:absolute;
+  top:15px;
+  right:22px;
+  font-size:20px;
+  font-weight:900;  /* 超粗字体 */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;  /* 清晰无衬线字体 */
+  display:none;
+  color:#1a1a1a;  /* 黑色文字 */
+  -webkit-text-stroke:0.5px #ffffff;  /* 白色细边缘 */
+  text-shadow:
+    0 1px 2px rgba(0,0,0,0.5);  /* 轻微阴影 */
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+  z-index:15;
+  animation:zzz-float 2s infinite;
+  letter-spacing:1px;  /* 字母间距 */
+  text-rendering:optimizeLegibility;  /* 优化渲染 */
+  -webkit-font-smoothing:antialiased;  /* 抗锯齿 */
+}
+body.size-small #custom-zzz{top:10px;right:15px;font-size:14px}
+body.size-large #custom-zzz{top:22px;right:33px;font-size:30px}
+#custom-zzz.show{display:block}
+
+/* 宠物说话文本气泡 */
+#pet-text-bubble{
+  position:absolute;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  background:linear-gradient(135deg,#fff9e6 0%,#fff3cc 100%);
+  border:2px solid #ffcc00;
+  border-radius:12px;
+  padding:8px 12px;
+  max-width:180px;
+  min-width:80px;
+  font-size:12px;
+  color:#333;
+  text-align:center;
+  box-shadow:0 3px 10px rgba(0,0,0,0.2);
+  z-index:20;
+  display:none;
+  animation:float 2s ease-in-out infinite;
+}
+body.size-small #pet-text-bubble{
+  max-width:140px;
+  font-size:10px;
+  padding:6px 10px;
+}
+body.size-large #pet-text-bubble{
+  max-width:220px;
+  font-size:14px;
+  padding:10px 14px;
+}
+#pet-text-bubble.show{
+  display:block;
+}
+#pet-text-bubble::after{
+  content:'';
+  position:absolute;
+  bottom:-6px;
+  left:50%;
+  transform:translateX(-50%);
+  border-left:6px solid transparent;
+  border-right:6px solid transparent;
+  border-top:6px solid #ffcc00;
+}
+#custom-video.pomodoro{animation:none!important}
+
+#bubble{position:absolute;top:-45px;right:-35px;background:white;padding:8px 16px;border-radius:18px;font-size:14px;box-shadow:0 3px 15px rgba(0,0,0,0.25);display:none;z-index:100}
+body.size-small #bubble{top:-35px;right:-25px;padding:6px 12px;font-size:12px}
+body.size-large #bubble{top:-55px;right:-45px;padding:10px 20px;font-size:16px}
+#bubble::after{content:'';position:absolute;bottom:-6px;left:18px;width:10px;height:10px;background:white;transform:rotate(45deg)}
+#bubble.show{display:block;animation:bubble-pop 0.3s ease}
+
+/* 状态未定义提示框 */
+#toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(231,76,60,0.95);color:white;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:bold;box-shadow:0 6px 20px rgba(0,0,0,0.4);display:none;z-index:200;text-align:center;max-width:150px}
+body.size-small #toast{padding:10px 16px;font-size:12px;max-width:120px}
+body.size-large #toast{padding:14px 24px;font-size:14px;max-width:180px}
+#toast.show{display:block;animation:toast-fade 0.3s ease}
+@keyframes toast-fade{0%{opacity:0;transform:translate(-50%,-40%)}100%{opacity:1;transform:translate(-50%,-50%)}}
+
+/* 番茄钟完成提示框 - 高级咖啡色系（低饱和度） */
+#pomodoro-toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#3E2723 0%,#4E342E 50%,#5D4037 100%);color:#FAFAFA;padding:20px 25px;border-radius:20px;font-size:13px;font-weight:bold;box-shadow:0 15px 50px rgba(62,39,35,0.5),0 5px 15px rgba(0,0,0,0.3);display:none;z-index:300;text-align:center;min-width:240px;max-width:280px;animation:slide-in-bounce 0.6s cubic-bezier(0.68,-0.55,0.265,1.55)}
+#pomodoro-toast.show{display:block}
+#pomodoro-toast h3{margin-bottom:10px;font-size:16px;color:#FFFFFF;text-shadow:0 2px 10px rgba(0,0,0,0.4);letter-spacing:1px;line-height:1.3}
+#pomodoro-toast p{margin:6px 0;font-size:12px;color:#F5F5F5;text-shadow:0 1px 5px rgba(0,0,0,0.3);line-height:1.3}
+#pomodoro-toast .timer{margin-top:12px;font-size:11px;color:#EFEBE9;background:rgba(255,255,255,0.08);padding:6px 12px;border-radius:20px;display:inline-block;border:1px solid rgba(255,255,255,0.15)}
+#pomodoro-toast .progress-bar{width:100%;height:6px;background:rgba(255,255,255,0.15);border-radius:10px;margin-top:15px;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,0.3)}
+#pomodoro-toast .progress{height:100%;background:linear-gradient(90deg,#D7CCC8,#8D6E63);border-radius:10px;transition:width 0.1s linear;box-shadow:0 0 15px rgba(215,204,200,0.4)}
+@keyframes slide-in-bounce{0%{opacity:0;transform:translate(-50%,-60%) scale(0.9)}50%{transform:translate(-50%,-52%) scale(1.05)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+.pet.happy .pet-body{animation:happy-bounce 0.5s ease}
+/* 抚摸状态 - 开心效果 */
+.pet.happy .pet-body{
+  animation:happy-bounce 0.5s ease !important;
+  background:linear-gradient(145deg,#ff7b63 0%,#ff3d5a 50%,#d64040 100%) !important;
+  box-shadow:inset -10px -10px 30px rgba(0,0,0,0.3),inset 10px 10px 30px rgba(255,255,255,0.3),0 10px 30px rgba(255,100,100,0.6) !important;
+}
+.pet.happy .eye{
+  animation:happy-blink 0.5s ease !important;
+}
+.pet.happy .blush{
+  background:rgba(255,150,170,0.8) !important;
+  animation:blush-pulse 0.5s ease !important;
+}
+.pet.sleep .eye{height:3px;border-radius:0;animation:none}
+.pet.sleep .pupil{display:none}
+/* 番茄嘴巴 - 默认隐藏，只在喂食状态显示 */
+.mouth{position:absolute;top:78px;left:50%;transform:translateX(-50%);width:18px;height:12px;border-bottom:3px solid rgba(255,255,255,0.8);border-radius:0 0 18px 18px;z-index:10;display:none}
+
+/* 喂食状态 - 嘴巴变成圆形 */
+.pet.eating .mouth{display:block;width:16px;height:16px;background:rgba(255,100,100,0.8);border-radius:50%;border:none;animation:eat 0.3s infinite}
+.pet.pomodoro{animation:none!important}
+.pet.pomodoro .pet-body{animation:none!important}
+/* Zzz 效果 - 黑色文字 + 白色细边缘 */
+.zzz{
+  position:absolute;
+  top:15px;
+  right:22px;
+  font-size:20px;
+  font-weight:900;  /* 超粗字体 */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;  /* 清晰无衬线字体 */
+  display:none;
+  color:#1a1a1a;  /* 黑色文字 */
+  -webkit-text-stroke:0.5px #ffffff;  /* 白色细边缘 */
+  text-shadow:
+    0 1px 2px rgba(0,0,0,0.5);  /* 轻微阴影 */
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+  letter-spacing:1px;  /* 字母间距 */
+  text-rendering:optimizeLegibility;  /* 优化渲染 */
+  -webkit-font-smoothing:antialiased;  /* 抗锯齿 */
+}
+body.size-small .zzz{top:10px;right:15px;font-size:14px}
+body.size-large .zzz{top:22px;right:33px;font-size:30px}
+.pet.sleep .zzz{display:block;animation:zzz-float 2s infinite}
+
+/* 爱心效果（抚摸状态） */
+.hearts{position:absolute;top:-20px;left:50%;transform:translateX(-50%);display:flex;gap:15px;z-index:20;pointer-events:none}
+.pet.happy .hearts{display:flex}
+.hearts{display:none}
+.heart{
+  font-size:24px;
+  color:#ff6b8a;
+  text-shadow:0 2px 10px rgba(255,107,138,0.6);
+  animation:heart-float 1s ease-out infinite;
+  opacity:0;
+}
+.heart:nth-child(1){animation-delay:0s}
+.heart:nth-child(2){animation-delay:0.2s}
+.heart:nth-child(3){animation-delay:0.4s}
+body.size-small .heart{font-size:18px}
+body.size-large .heart{font-size:32px}
+
+@keyframes heart-float{
+  0%{opacity:0;transform:translateY(0) scale(0.5)}
+  50%{opacity:1;transform:translateY(-15px) scale(1.2)}
+  100%{opacity:0;transform:translateY(-30px) scale(0.8)}
+}
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes fluid{0%,100%{transform:rotate(0deg)}50%{transform:rotate(180deg)}}
+@keyframes blink{0%,96%,100%{transform:scaleY(1)}98%{transform:scaleY(0.1)}}
+@keyframes happy-bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes happy-blink{0%,100%{transform:scaleY(1)}50%{transform:scaleY(0.1)}}
+@keyframes blush-pulse{0%,100%{opacity:0.5}50%{opacity:1}}
+@keyframes eat{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes bubble-pop{0%{transform:scale(0)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes zzz-float{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-15px)}}
+</style>
+</head>
+<body>
+<script>
+// 禁用所有拖拽事件，防止图片/视频被拖出
+document.addEventListener('dragstart', (e) => {
+  e.preventDefault();
+  return false;
+});
+document.addEventListener('drop', (e) => {
+  e.preventDefault();
+  return false;
+});
+document.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  return false;
+});
+// 禁用图片的默认拖拽
+document.addEventListener('DOMContentLoaded', () => {
+  const images = document.querySelectorAll('img');
+  images.forEach(img => {
+    img.setAttribute('draggable', 'false');
+  });
+});
+</script>
+<div id="container">
+  <!-- CSS 宠物 -->
+  <div class="pet" id="pet">
+    <div class="pet-body">
+      <div class="fluid-layer"></div><div class="fluid-layer"></div><div class="fluid-layer"></div>
+      <div class="highlight highlight-main"></div><div class="highlight highlight-secondary"></div>
+      <div class="eyes"><div class="eye"><div class="pupil"></div></div><div class="eye"><div class="pupil"></div></div></div>
+      <div class="mouth"></div>
+      <div class="blush left"></div><div class="blush right"></div>
+      <div class="zzz">Zzz</div>
+      <!-- 爱心动画（抚摸状态显示） -->
+      <div class="hearts">
+        <div class="heart">❤</div><div class="heart">❤</div><div class="heart">❤</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 自定义图片 -->
+  <img id="custom-image" src="" alt="Custom Pet">
+  
+  <!-- 自定义视频 -->
+  <video id="custom-video" autoplay muted playsinline loop></video>
+  
+  <!-- Zzz 效果（静态宠物睡觉时用） -->
+  <div id="custom-zzz">Zzz</div>
+  
+  <!-- 宠物说话文本气泡 -->
+  <div id="pet-text-bubble"></div>
+  
+  <div id="clock-base">
+    <div class="tomato-leaves">
+      <div class="tomato-leaf-left"></div>
+      <div class="tomato-leaf-center"></div>
+      <div class="tomato-leaf-right"></div>
+    </div>
+    <div class="tomato-highlight"></div>
+    <div id="clock-display">25:00</div>
+  </div>
+  <div id="bubble">喵~</div>
+  <div id="toast">状态未定义</div>
+  <div id="pomodoro-toast">
+    <h3 id="toast-title">🎉 恭喜完成！</h3>
+    <p id="toast-message">太棒了！25 分钟专注工作完成</p>
+    <p id="toast-submessage">☕ 2 秒后自动进入 5 分钟休息</p>
+    <div class="timer">⏱️ <span id="countdown">5</span> 秒后自动关闭</div>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+  </div>
+</div>
+<script>
+const { ipcRenderer } = require('electron');
+const path = require('path');
+const pet = document.getElementById('pet');
+const customImage = document.getElementById('custom-image');
+const customVideo = document.getElementById('custom-video');
+const bubble = document.getElementById('bubble');
+const toast = document.getElementById('toast');
+const clockBase = document.getElementById('clock-base');
+const clockDisplay = document.getElementById('clock-display');
+
+let currentPetType = 'css';
+let currentState = 'idle';
+let isDragging = false;
+let dragStartPos = { x: 0, y: 0 };
+let windowStartPos = { x: 0, y: 0 };
+let petConfig = null;
+let returnToIdleTimer = null; // 定时器：返回 idle 状态
+
+// 获取程序目录和用户数据目录
+let appDir = '';
+let userDataPath = '';
+let pathsReady = false;
+
+// 监听主进程传递的路径信息
+ipcRenderer.on('app-paths-ready', (event, paths) => {
+  appDir = paths.appDir;
+  userDataPath = paths.userDataPath;
+  pathsReady = true;
+  console.log('[IPC] appDir received:', appDir);
+  console.log('[IPC] userDataPath received:', userDataPath);
+  // 路径准备好后加载配置
+  loadPetConfig();
+});
+
+console.log('Pet interface loaded');
+
+// 加载宠物配置
+async function loadPetConfig() {
+  // 等待路径准备好
+  if (!pathsReady) {
+    console.log('Waiting for paths...');
+    return;
+  }
+  
+  try {
+    petConfig = await ipcRenderer.invoke('get-resource-config');
+    if (petConfig) {
+      console.log('Pet config:', petConfig.pet.name, petConfig.petType);
+      console.log('Custom states:', petConfig.customStates);
+      currentPetType = petConfig.petType;
+      applyPetConfig();
+    }
+  } catch (e) {
+    console.error('Load config failed:', e);
+  }
+}
+
+// 应用宠物配置
+function applyPetConfig() {
+  // 隐藏所有
+  pet.style.display = 'none';
+  customImage.style.display = 'none';
+  customVideo.style.display = 'none';
+  clockBase.style.display = 'none';
+  
+  // 清除宠物类名
+  pet.classList.remove('happy', 'sleep', 'eating', 'pomodoro');
+  
+  // 清除视频状态
+  customVideo.pause();
+  customVideo.src = '';
+  customVideo.load();
+  customVideo.onended = null;
+  customVideo.classList.remove('pomodoro');
+  customVideo.loop = false;
+  
+  // 清除图片状态
+  customImage.src = '';
+  customImage.classList.remove('pomodoro');
+  
+  const idleResource = petConfig.states.idle;
+  
+  // 优先使用视频，如果没有视频则使用图片
+  if (idleResource && idleResource.video) {
+    console.log('[DEBUG] Video resource detected:', idleResource.video);
+    console.log('[DEBUG] userDataPath:', userDataPath);
+    // 视频 idle - 使用 userDataPath 而不是 appDir
+    let videoSrc = idleResource.video;
+    // 如果是相对路径，转换为用户数据目录下的绝对路径
+    if (!path.isAbsolute(videoSrc)) {
+      videoSrc = path.join(userDataPath, videoSrc);
+      console.log('[DEBUG] Relative path converted to absolute:', videoSrc);
+    }
+    // 使用 file:// 协议加载本地文件
+    videoSrc = videoSrc.replace(/\\/g, '/');
+    console.log('[DEBUG] Video full path:', videoSrc);
+    customVideo.src = `file:///${videoSrc}`;
+    customVideo.classList.add('active');
+    customVideo.style.display = 'block';
+    customImage.style.display = 'none';
+    pet.style.display = 'none';
+    customVideo.loop = idleResource.loop !== false;
+    customVideo.onended = null;
+    // 所有状态都添加呼吸效果（和小咪一致）
+    customVideo.classList.add('breathing');
+    customVideo.play().catch(err => {
+      console.error('Video play failed:', err);
+    });
+    console.log('Using custom video:', idleResource.video, '->', customVideo.src);
+    
+    // 监听视频加载事件
+    customVideo.addEventListener('loadeddata', () => {
+      console.log('Video loaded successfully');
+    });
+    customVideo.addEventListener('error', (e) => {
+      console.error('Video load error:', e);
+    });
+  } else if (idleResource && idleResource.image) {
+    console.log('[DEBUG] Image resource detected:', idleResource.image);
+    console.log('[DEBUG] userDataPath:', userDataPath);
+    // 图片 idle - 使用 userDataPath 而不是 appDir
+    let imageSrc = idleResource.image;
+    // 如果是相对路径，转换为用户数据目录下的绝对路径
+    if (!path.isAbsolute(imageSrc)) {
+      imageSrc = path.join(userDataPath, imageSrc);
+      console.log('[DEBUG] Relative path converted to absolute:', imageSrc);
+    } else {
+      console.log('[DEBUG] Already absolute path');
+    }
+    // 使用 file:// 协议加载本地文件
+    imageSrc = imageSrc.replace(/\\/g, '/');
+    console.log('[DEBUG] Image full path:', imageSrc);
+    customImage.src = `file:///${imageSrc}`;
+    console.log('[DEBUG] Image src set:', customImage.src);
+    customImage.classList.add('active');
+    customImage.style.display = 'block';
+    customVideo.style.display = 'none';
+    pet.style.display = 'none';
+    // 所有状态都添加呼吸效果（和小咪一致）
+    customImage.classList.add('breathing');
+    console.log('Using custom image:', idleResource.image, '->', customImage.src);
+    
+    // 监听图片加载事件
+    customImage.addEventListener('load', () => {
+      console.log('Image loaded successfully');
+    });
+    customImage.addEventListener('error', (e) => {
+      console.error('Image load error:', e);
+    });
+  } else {
+    // 没有资源，使用 CSS 宠物
+    pet.style.display = 'block';
+    customImage.style.display = 'none';
+    customVideo.style.display = 'none';
+    console.log('Using CSS pet');
+  }
+  
+  console.log('Pet config applied:', petConfig.pet.name, petConfig.petType);
+  
+  // 隐藏 Zzz 效果
+  const customZzz = document.getElementById('custom-zzz');
+  if (customZzz) customZzz.classList.remove('show');
+  
+  // 停止之前的文本气泡，显示 idle 状态的文本
+  stopPetText();
+  showPetText(idleResource);
+}
+
+// 切换到指定状态
+function switchState(stateName) {
+  if (!petConfig || !petConfig.states[stateName]) {
+    showToast(`⚠️ 状态 "${stateName}" 不存在`);
+    return;
+  }
+  
+  // 清除之前的返回 idle 定时器（防止睡觉被打断）
+  if (returnToIdleTimer) {
+    clearTimeout(returnToIdleTimer);
+    returnToIdleTimer = null;
+    console.log('[DEBUG] Cleared previous return-to-idle timer');
+  }
+  
+  // 保存当前状态
+  currentStateBeforeUpdate = stateName;
+  
+  const state = petConfig.states[stateName];
+  
+  // 检查是否有资源（不限制宠物类型）
+  const hasImage = state.image;
+  const hasVideo = state.video;
+  const hasResource = hasImage || hasVideo || (currentPetType === 'css');
+  
+  if (!hasResource) {
+    showToast(`⚠️ ${stateName} 状态未设置资源`);
+    return;
+  }
+  
+  // 优先使用视频，如果没有视频则使用图片
+  if (hasVideo) {
+    // 视频状态：根据配置的 loop 属性决定播放方式
+    let videoSrc = hasVideo;
+    // 如果是相对路径，转换为用户数据目录下的绝对路径
+    if (!path.isAbsolute(videoSrc)) {
+      videoSrc = path.join(userDataPath, videoSrc);
+    }
+    // 使用 file:// 协议加载本地文件
+    videoSrc = videoSrc.replace(/\\/g, '/');
+    
+    // 先清除之前的 onended 处理器，防止误触发
+    customVideo.onended = null;
+    
+    customVideo.src = `file:///${videoSrc}`;
+    customVideo.style.display = 'block';
+    customImage.style.display = 'none';
+    pet.style.display = 'none';
+    
+    // 读取配置的 loop 属性（默认 false=播放一次）
+    // 睡觉状态永远循环，不返回 idle
+    const shouldLoop = state.loop === true || stateName === 'sleep';
+    customVideo.loop = shouldLoop;
+    
+    if (shouldLoop) {
+      // 循环播放，点击视频可返回 idle
+      customVideo.onended = null;
+      console.log('Switch to ' + stateName + ' video (loop)');
+      // 添加点击事件监听器，点击后返回 idle
+      customVideo.onclick = () => {
+        console.log('Clicked looping video, return to idle');
+        customVideo.onclick = null; // 清除监听器
+        switchState('idle');
+      };
+    } else {
+      // 播放一次后返回 idle - 等待视频加载完成后再设置 onended
+      customVideo.addEventListener('loadeddata', function onLoaded() {
+        customVideo.onended = () => {
+          console.log(stateName + ' video finished, return to idle');
+          returnToIdleTimer = null;
+          switchState('idle');
+        };
+        // 保存定时器引用（视频播放时间不确定，用 onended 而非 setTimeout）
+        returnToIdleTimer = { type: 'video', state: stateName };
+        customVideo.removeEventListener('loadeddata', onLoaded);
+      }, { once: true });
+      console.log('Switch to ' + stateName + ' video (play once)');
+    }
+    
+    // 确保视频从头播放
+    customVideo.currentTime = 0;
+    customVideo.play().catch(err => {
+      console.error('Video play failed:', err);
+    });
+    
+    // 所有状态都添加呼吸效果（和小咪一致）
+    customVideo.classList.add('breathing');
+    
+    // 睡觉状态显示 Zzz
+    updateZzzEffect(stateName);
+  } else if (hasImage) {
+    // 图片状态：根据 loop 属性决定是否保持显示
+    let imageSrc = hasImage;
+    // 如果是相对路径，转换为用户数据目录下的绝对路径
+    if (!path.isAbsolute(imageSrc)) {
+      imageSrc = path.join(userDataPath, imageSrc);
+    }
+    // 使用 file:// 协议加载本地文件
+    imageSrc = imageSrc.replace(/\\/g, '/');
+    customImage.src = `file:///${imageSrc}`;
+    customImage.classList.add('active');
+    customImage.style.display = 'block';
+    customVideo.classList.remove('active');
+    customVideo.style.display = 'none';
+    pet.style.display = 'none';
+    
+    // 所有状态都添加呼吸效果（和小咪一致）
+    customImage.classList.add('breathing');
+    
+    // 睡觉状态显示 Zzz
+    updateZzzEffect(stateName);
+    
+    // 读取 loop 属性（默认 false=播放一次）
+    // 睡觉状态永远循环，不返回 idle
+    const shouldLoop = state.loop === true || stateName === 'sleep';
+    
+    console.log('Switch to ' + stateName + ' image, loop:', shouldLoop);
+    
+    if (shouldLoop) {
+      // Loop: keep image displayed, click pet to return to idle
+      console.log(stateName + ' image will loop, click pet to return to idle');
+      // 添加点击事件监听器，点击后返回 idle
+      customImage.onclick = () => {
+        console.log('Clicked looping image, return to idle');
+        customImage.onclick = null; // 清除监听器
+        switchState('idle');
+      };
+    } else {
+      // 播放一次：2 秒后返回 idle
+      console.log(stateName + ' image will return to idle after 2s');
+      returnToIdleTimer = setTimeout(() => {
+        console.log(stateName + ' image finished, return to idle');
+        returnToIdleTimer = null;
+        switchState('idle');
+      }, 2000);
+    }
+  } else if (currentPetType === 'css') {
+    // CSS 宠物
+    pet.style.display = 'block';
+    customImage.style.display = 'none';
+    customVideo.style.display = 'none';
+    pet.classList.remove('happy', 'sleep', 'eating', 'pomodoro');
+    if (stateName !== 'idle') {
+      // pet 状态使用 happy 类
+      pet.classList.add(stateName === 'feed' ? 'eating' : stateName === 'pet' ? 'happy' : stateName);
+    }
+    
+    // 睡觉状态：点击宠物返回 idle
+    if (stateName === 'sleep') {
+      pet.onclick = () => {
+        console.log('Clicked sleeping CSS pet, return to idle');
+        pet.onclick = null; // 清除监听器
+        switchState('idle');
+      };
+    } else if (stateName === 'feed' || stateName === 'pet') {
+      // 喂食和抚摸状态：2 秒后自动返回 idle
+      if (returnToIdleTimer) {
+        clearTimeout(returnToIdleTimer);
+        returnToIdleTimer = null;
+      }
+      returnToIdleTimer = setTimeout(() => {
+        console.log('CSS pet ' + stateName + ' finished, return to idle');
+        returnToIdleTimer = null;
+        switchState('idle');
+      }, 2000);
+    } else {
+      pet.onclick = null; // 其他状态清除点击事件
+    }
+    
+    // CSS 宠物的 Zzz 由 CSS 控制
+  }
+  
+  // 隐藏静态宠物的 Zzz（如果不是睡觉状态）
+  if (currentPetType !== 'css' && stateName !== 'sleep') {
+    updateZzzEffect(stateName);
+  }
+  
+  // 显示宠物说话文本
+  showPetText(state);
+}
+
+// 文本气泡随机显示定时器
+let textBubbleTimer = null;
+
+// 更新 Zzz 效果（静态宠物睡觉时用）
+function updateZzzEffect(stateName) {
+  const customZzz = document.getElementById('custom-zzz');
+  if (customZzz) {
+    if (stateName === 'sleep') {
+      customZzz.classList.add('show');
+      console.log('[DEBUG] Zzz effect shown');
+    } else {
+      customZzz.classList.remove('show');
+    }
+  }
+}
+
+// 显示宠物说话文本（在状态持续期间随机出现）
+function showPetText(state) {
+  const textBubble = document.getElementById('pet-text-bubble');
+  
+  // 清除之前的定时器
+  if (textBubbleTimer) {
+    clearInterval(textBubbleTimer);
+    textBubbleTimer = null;
+  }
+  
+  // 先隐藏气泡
+  textBubble.classList.remove('show');
+  
+  if (state && state.text && state.text.trim()) {
+    // 立即显示一次
+    textBubble.textContent = state.text;
+    textBubble.classList.add('show');
+    
+    // 3 秒后隐藏
+    setTimeout(() => {
+      textBubble.classList.remove('show');
+    }, 3000);
+    
+    // 每隔 5-30 分钟随机显示一次
+    textBubbleTimer = setInterval(() => {
+      textBubble.textContent = state.text;
+      textBubble.classList.add('show');
+      
+      // 3 秒后隐藏
+      setTimeout(() => {
+        textBubble.classList.remove('show');
+      }, 3000);
+    }, 300000 + Math.random() * 1500000); // 5-30 分钟（毫秒）
+    
+    console.log('Text bubble random display started');
+  }
+}
+
+// 停止文本气泡显示
+function stopPetText() {
+  if (textBubbleTimer) {
+    clearInterval(textBubbleTimer);
+    textBubbleTimer = null;
+  }
+  const textBubble = document.getElementById('pet-text-bubble');
+  textBubble.classList.remove('show');
+  console.log('Text bubble stopped');
+}
+
+// 显示提示框（3 秒自动消失）
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+// 显示番茄钟完成提示框（5 秒自动消失）
+let pomodoroToastTimer = null;
+function showPomodoroToast(title, message, submessage) {
+  const pomodoroToast = document.getElementById('pomodoro-toast');
+  const toastTitle = document.getElementById('toast-title');
+  const toastMessage = document.getElementById('toast-message');
+  const toastSubmessage = document.getElementById('toast-submessage');
+  const countdownEl = document.getElementById('countdown');
+  const progressEl = document.getElementById('progress');
+  
+  // 设置内容（如果有参数）
+  if (title) toastTitle.textContent = title;
+  if (message) toastMessage.textContent = message;
+  if (submessage) toastSubmessage.textContent = submessage;
+  
+  let secondsLeft = 5;
+  countdownEl.textContent = secondsLeft;
+  progressEl.style.width = '100%';
+  
+  pomodoroToast.classList.add('show');
+  
+  // 倒计时
+  pomodoroToastTimer = setInterval(() => {
+    secondsLeft--;
+    countdownEl.textContent = secondsLeft;
+    progressEl.style.width = `${(secondsLeft / 5) * 100}%`;
+    
+    if (secondsLeft <= 0) {
+      clearInterval(pomodoroToastTimer);
+      pomodoroToast.classList.remove('show');
+    }
+  }, 1000);
+}
+
+// 隐藏番茄钟提示框
+function hidePomodoroToast() {
+  const pomodoroToast = document.getElementById('pomodoro-toast');
+  if (pomodoroToastTimer) {
+    clearInterval(pomodoroToastTimer);
+    pomodoroToastTimer = null;
+  }
+  pomodoroToast.classList.remove('show');
+}
+
+// 监听宠物切换
+ipcRenderer.on('pet-switched', async (event, pomodoroState) => {
+  console.log('Pet switched', pomodoroState);
+  await loadPetConfig();
+  
+  // 如果番茄钟正在进行，恢复显示
+  if (pomodoroState && pomodoroState.isPomodoroActive) {
+    console.log('Restoring pomodoro display, remaining:', pomodoroState.pomodoroSeconds);
+    
+    // 显示番茄钟
+    clockBase.style.display = 'block';
+    clockBase.classList.add('active');
+    
+    // 停止宠物动画
+    if (currentPetType === 'image') {
+      customImage.classList.add('pomodoro');
+    } else if (currentPetType === 'video') {
+      customVideo.classList.add('pomodoro');
+    } else {
+      pet.classList.add('pomodoro');
+    }
+    
+    // 更新倒计时显示
+    const formatTime = (s) => {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    };
+    clockDisplay.textContent = formatTime(pomodoroState.pomodoroSeconds);
+  }
+});
+
+// 监听资源配置更新
+// 保存当前状态，防止资源更新时丢失
+let currentStateBeforeUpdate = 'idle';
+let isUpdatingResources = false;
+
+ipcRenderer.on('resources-updated', async () => {
+  if (isUpdatingResources) {
+    console.log('Resources updating, skip');
+    return;
+  }
+  console.log('Resources updated');
+  isUpdatingResources = true;
+  await loadPetConfig();
+  isUpdatingResources = false;
+});
+
+// 拖动功能
+document.addEventListener('mousedown', (e) => {
+  if (e.button === 0) {
+    isDragging = true;
+    dragStartPos = { x: e.screenX, y: e.screenY };
+    ipcRenderer.invoke('get-window-position').then(pos => {
+      windowStartPos = pos;
+    });
+    document.body.style.cursor = 'grabbing';
+  }
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const deltaX = e.screenX - dragStartPos.x;
+  const deltaY = e.screenY - dragStartPos.y;
+  const newX = windowStartPos.x + deltaX;
+  const newY = windowStartPos.y + deltaY;
+  ipcRenderer.send('set-window-position', newX, newY);
+});
+
+document.addEventListener('mouseup', () => {
+  isDragging = false;
+  document.body.style.cursor = 'grab';
+});
+
+// 点击互动
+document.addEventListener('click', (e) => {
+  if (e.target === pet || e.target === customImage || e.target === customVideo) {
+    console.log('Clicked pet');
+    
+    // CSS 宠物：使用 happy 样式类
+    if (currentPetType === 'css') {
+      pet.classList.add('happy');
+      setTimeout(() => pet.classList.remove('happy'), 500);
+    }
+    
+    // 图片/视频宠物：如果有 happy 状态就切换
+    if (currentPetType !== 'css' && petConfig && petConfig.states['happy']) {
+      const happyState = petConfig.states['happy'];
+      const hasHappyResource = happyState.image || happyState.video;
+      
+      if (hasHappyResource) {
+        switchState('happy');
+        // 让 switchState 根据 loop 属性决定是否返回 idle
+      }
+    }
+    
+    showBubble('喵？');
+  }
+});
+
+function showBubble(text) {
+  bubble.textContent = text;
+  bubble.classList.add('show');
+  setTimeout(() => bubble.classList.remove('show'), 2000);
+}
+
+// 监听互动消息（支持基础状态和自定义状态）
+ipcRenderer.on('interact', (event, action) => {
+  console.log('Interact message received:', action);
+  
+  // 检查是否是自定义状态
+  const isCustomState = petConfig && petConfig.customStates && 
+                        petConfig.customStates.includes(action) &&
+                        !['idle', 'feed', 'pet', 'sleep'].includes(action);
+  
+  if (action === 'feed') {
+    switchState('feed');
+    showBubble('真好吃！喵~');
+  } else if (action === 'pet') {
+    switchState('pet');
+    showBubble('好舒服~ 喵呜');
+  } else if (action === 'sleep') {
+    console.log('[DEBUG] Entering sleep state - should NOT return to idle');
+    switchState('sleep');
+    showBubble('晚安...');
+  } else if (isCustomState) {
+    // 自定义状态
+    const state = petConfig.states[action];
+    const hasResource = state && (state.image || state.video);
+    
+    if (hasResource) {
+      switchState(action);
+      showBubble(`切换到 ${action}`);
+    } else {
+      showToast(`⚠️ ${action} 状态未设置资源`);
+      showBubble('状态未设置');
+    }
+  }
+});
+
+// 监听自定义状态切换（从主进程发送）
+ipcRenderer.on('switch-custom-state', (event, stateName) => {
+  console.log('Switch to custom state:', stateName);
+  
+  // 检查状态是否存在
+  if (!petConfig || !petConfig.states[stateName]) {
+    showToast(`⚠️ 状态 "${stateName}" 未设置`);
+    showBubble('状态不存在');
+    return;
+  }
+  
+  switchState(stateName);
+  showBubble(`切换到 ${stateName}`);
+  // switchState 会根据 loop 属性决定是否返回 idle
+});
+
+// 监听番茄钟完成提示
+ipcRenderer.on('show-pomodoro-toast', (event, data) => {
+  console.log('Show pomodoro toast (5s auto-dismiss)');
+  if (data) {
+    // 休息结束
+    showPomodoroToast(data.title, data.message, data.submessage);
+  } else {
+    // 工作结束，显示默认内容
+    showPomodoroToast('☕ 即将进入休息', '工作辛苦了！', '2 秒后自动开始休息...');
+  }
+});
+
+// 点击提示框立即进入休息
+document.getElementById('pomodoro-toast').addEventListener('click', () => {
+  console.log('User clicked toast, entering rest');
+  hidePomodoroToast();
+  ipcRenderer.send('pomodoro-toast-clicked');
+});
+
+// 监听窗口大小变化
+ipcRenderer.on('window-size-changed', (event, size) => {
+  console.log('Window size changed:', size);
+  
+  // 移除旧的尺寸类
+  document.body.classList.remove('size-small', 'size-medium', 'size-large');
+  
+  // 添加新的尺寸类
+  document.body.classList.add(`size-${size}`);
+});
+
+ipcRenderer.on('pomodoro-start', (event, minutes) => {
+  console.log('Pomodoro started:', minutes, 'min');
+  clockBase.style.display = 'block';
+  clockBase.classList.add('active');
+  
+  // 添加 pomodoro 类停止动画
+  if (currentPetType === 'image') {
+    customImage.classList.add('pomodoro');
+  } else if (currentPetType === 'video') {
+    customVideo.classList.add('pomodoro');
+  } else {
+    pet.classList.add('pomodoro');
+  }
+  
+  showBubble('开始工作啦！加油！');
+});
+
+ipcRenderer.on('pomodoro-stop', () => {
+  console.log('Pomodoro stopped');
+  clockBase.style.display = 'none';
+  clockBase.classList.remove('active');
+  
+  // 移除 pomodoro 类
+  if (currentPetType === 'image') {
+    customImage.classList.remove('pomodoro');
+  } else if (currentPetType === 'video') {
+    customVideo.classList.remove('pomodoro');
+  } else {
+    pet.classList.remove('pomodoro');
+  }
+  
+  showBubble('休息一下吧~');
+});
+
+ipcRenderer.on('pomodoro-tick', (event, time) => {
+  console.log('Countdown updated:', time);
+  clockDisplay.textContent = time;
+});
+
+ipcRenderer.on('pomodoro-finish', () => {
+  console.log('Pomodoro completed');
+  clockBase.style.display = 'none';
+  clockBase.classList.remove('active');
+  
+  if (currentPetType === 'image') {
+    customImage.classList.remove('pomodoro');
+  } else if (currentPetType === 'video') {
+    customVideo.classList.remove('pomodoro');
+  } else {
+    pet.classList.remove('pomodoro');
+  }
+  
+  showBubble('完成！太棒了！');
+  // 不切换状态，保持当前状态
+});
+
+ipcRenderer.on('test-alarm', () => {
+  console.log('Test alarm sound');
+  showBubble('Test alarm!');
+});
+
+// Listen for custom alarm playback
+ipcRenderer.on('play-custom-alarm', (event, alarmPath) => {
+  console.log('Playing custom alarm:', alarmPath);
+  
+  // Create Audio object and play
+  const audio = new Audio(`file://${alarmPath.replace(/\\/g, '/')}`);
+  audio.volume = 1.0;
+  audio.play().catch(err => {
+    console.error('Failed to play custom alarm:', err);
+  });
+  
+  // Loop 3 times
+  let playCount = 0;
+  const maxPlays = 3;
+  audio.onended = () => {
+    playCount++;
+    if (playCount < maxPlays) {
+      audio.currentTime = 0;
+      audio.play().catch(err => {
+        console.error('Failed to replay alarm:', err);
+      });
+    }
+  };
+});
+
+// 初始化 - 等待 appDir 准备好后由 IPC 触发
+// loadPetConfig();  // 不再自动调用，等待 app-dir-ready 消息
+console.log('All listeners set');
+</script>
+</body>
+</html>
